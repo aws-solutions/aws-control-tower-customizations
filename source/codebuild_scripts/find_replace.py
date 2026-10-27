@@ -32,6 +32,9 @@ logger = Logger(loglevel=log_level)
 
 def find_replace(function_path, file_name, destination_file, parameters):
     try:
+        template_path = os.path.join(function_path, file_name)
+        if not is_safe_path(function_path, template_path):
+            raise ValueError(f"Unsafe file path detected {template_path}")
         j2loader = FileSystemLoader(function_path)
         j2env = Environment(loader=j2loader, autoescape=True)  # Compliant
         j2template = j2env.get_template(file_name)
@@ -46,7 +49,12 @@ def find_replace(function_path, file_name, destination_file, parameters):
         output = j2template.render(dictionary)
         if is_safe_path(function_path, destination_file):
             abs_destination_file = os.path.abspath(destination_file)
-            with open(abs_destination_file, "w") as fh:
+            fd = os.open(
+                abs_destination_file,
+                os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW,
+                0o644,
+            )
+            with os.fdopen(fd, "w") as fh:
                 fh.write(output)
         else:
             raise ValueError(f"Unsafe file path detected {destination_file}")

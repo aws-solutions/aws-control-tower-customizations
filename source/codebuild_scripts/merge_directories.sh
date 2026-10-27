@@ -36,6 +36,9 @@ mkdir -p $add_on_manifest_directory
 # Check if add-on directory exist in the configuration
 if [ -d $add_on_directory ];
 then
+    echo "Removing symbolic links from $add_on_directory (if any)"
+    find "$add_on_directory" -type l -print -delete
+
     # Iterate through all the zip files in alphabetical order and unzip them all
     # Check of $add_on_directory" is empty
     if [ "$(ls $add_on_directory)" ]; then
@@ -51,11 +54,30 @@ then
             echo "$ mkdir -p $add_on_directory/$sub_add_on_dir"
             mkdir -p $add_on_directory/$sub_add_on_dir
 
-            # find all the zip files and unzip
+            # Reject archives that carry symbolic link entries before unzip runs, so no link
+            # is ever materialized that a later entry could be written through.
+            python3 - "$add_on_directory/$x" <<'PY' || { echo "Add-on archive $add_on_directory/$x failed validation; aborting." >&2; exit 1; }
+import stat, sys, zipfile
+
+archive_path = sys.argv[1]
+try:
+    with zipfile.ZipFile(archive_path) as archive:
+        links = [i.filename for i in archive.infolist() if stat.S_ISLNK(i.external_attr >> 16)]
+except (OSError, zipfile.BadZipFile) as error:
+    sys.stderr.write(f"Could not read add-on archive {archive_path}: {error}\n")
+    sys.exit(1)
+
+if links:
+    sys.stderr.write("Symbolic link entries not allowed in add-on archive: " + ", ".join(links) + "\n")
+    sys.exit(1)
+PY
 
             echo "Unzipping file:" $add_on_directory/$x >> $merge_script_report
             echo "$ unzip -o $add_on_directory/$x -d $add_on_directory/$sub_add_on_dir"
             unzip -o $add_on_directory/$x -d $add_on_directory/$sub_add_on_dir
+
+            echo "Removing symbolic links extracted from $add_on_directory/$x (if any)"
+            find "$add_on_directory/$sub_add_on_dir" -type l -print -delete
 
             # track processed zip file after running required tasks
             echo "Finished unzipping $add_on_directory/$x." >> $merge_script_report

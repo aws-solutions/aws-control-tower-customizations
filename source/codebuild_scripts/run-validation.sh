@@ -70,7 +70,7 @@ fi
 echo "Manifest file is a valid YAML"
 
 # Validate manifest schema
-MANIFEST_VERSION=$(/usr/bin/yq eval '.version' manifest.yaml)
+MANIFEST_VERSION=$(python3 -c 'import sys,yaml;d=yaml.safe_load(sys.stdin.buffer);v=d.get("version") if isinstance(d,dict) else None;print("null" if v is None else v)' < manifest.yaml)
 echo "Found current manifest version: $MANIFEST_VERSION"
 if [[ "$MANIFEST_VERSION" == "$VERSION_1" ]]
 then

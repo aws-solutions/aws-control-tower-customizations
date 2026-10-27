@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.7] - 2026-10-27
+- Improved file path validation for add-on packages. Add-on processing now resolves symbolic links
+  before performing path checks, rejects add-on archives that contain symbolic links, and never
+  writes rendered add-on files through a link. As a result, add-on processing can read and write
+  files only within the add-on directory.
+- Update dependencies
+  - `urllib3` >=2.8.0,<3
+  - `certifi` >=2026.10.19
+  - `pip` 26.2.2 and `requests` 2.33.0 in the CodeBuild stages
+- Remove the unused `virtualenv` and `yq` installs from the CodeBuild stages. The manifest schema
+  version is now read with PyYAML.
+
 ## [2.8.6] - 2026-07-01
 - Add `codeconnections:*` permissions to the CfCT CodePipeline role alongside the existing `codestar-connections:*` permissions, so pipelines using a GitHub connection continue to work after the AWS CodeConnections cross-account authorization change.
 

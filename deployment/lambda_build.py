@@ -62,7 +62,11 @@ def install_dependencies(
         shutil.copy(src=file, dst=dist_folder)
 
     # Include Codebuild scripts in distributables
-    shutil.copytree(src=codebuild_script_path, dst=f"{dist_folder}/codebuild_scripts")
+    shutil.copytree(
+        src=codebuild_script_path,
+        dst=f"{dist_folder}/codebuild_scripts",
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+    )
 
     # Remove *.dist-info from distributables
     for file in glob.glob(f"{dist_folder}/*.dist-info"):
