@@ -35,7 +35,7 @@ build_dependencies () {
     pip install --quiet "cfn_flip>=1.3.0"
 
     # Install CFN Nag
-    gem install --quiet cfn-nag -v 0.7.2
+    gem install --quiet cfn-nag -v 0.8.10
 }
 
 scp_dependencies () {
